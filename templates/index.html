@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Home</title>
+
+<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+
+<style>
+body { background-color:#f8f9fa; }
+.navbar { box-shadow:0 4px 8px rgba(0,0,0,0.1); }
+.nav-link:hover { color:orange!important; }
+</style>
+</head>
+
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-light bg-light">
+  <a class="navbar-brand mx-auto">Ecommerce Recommendation System</a>
+
+  <ul class="navbar-nav ml-auto align-items-center">
+
+    {% if user %}
+      <li class="nav-item mr-3">
+        <span class="text-success font-weight-bold">Welcome {{ user }}</span>
+      </li>
+      <li class="nav-item">
+        <a href="/logout" class="btn btn-danger">Logout</a>
+      </li>
+    {% else %}
+      <li class="nav-item mr-2">
+        <button class="btn btn-success" data-toggle="modal" data-target="#signinModal">
+          Sign In
+        </button>
+      </li>
+      <li class="nav-item mr-3">
+        <button class="btn btn-primary" data-toggle="modal" data-target="#signupModal">
+          Sign Up
+        </button>
+      </li>
+    {% endif %}
+
+    <li class="nav-item">
+      <a class="nav-link" href="#" id="settingsLink">
+        <i class="fas fa-cog"></i> Settings
+      </a>
+    </li>
+
+  </ul>
+</nav>
+
+{% with messages = get_flashed_messages() %}
+{% if messages %}
+<div class="alert alert-warning text-center m-0">
+  {{ messages[0] }}
+</div>
+{% endif %}
+{% endwith %}
+
+<div class="container-fluid p-0">
+  <video autoplay loop muted class="w-100" style="height:400px;object-fit:cover;">
+    <source src="static/v.mp4" type="video/mp4">
+  </video>
+</div>
+
+<div class="text-center mt-4">
+  <a href="/main" class="btn btn-primary btn-lg">
+    Go To Recommendation Page
+  </a>
+</div>
+
+
+<div class="container mt-5">
+<h3 class="text-center">Trending Products</h3>
+
+<div class="row mt-4">
+{% for index, product in trending_products.iterrows() %}
+  <div class="col-md-3 mb-4">
+    <div class="card">
+      <img src="{{ random_product_image_urls[index] }}" height="200">
+      <div class="card-body">
+        <h5>{{ truncate(product['Name'],12) }}</h5>
+        <p>Brand: {{ product['Brand'] }}</p>
+        <p>Price: {{ random_price }}</p>
+      </div>
+    </div>
+  </div>
+{% endfor %}
+</div>
+</div>
+
+<div class="modal fade" id="settingsModal">
+<div class="modal-dialog">
+<div class="modal-content">
+
+<div class="modal-header">
+  <h5>Settings</h5>
+</div>
+
+<div class="modal-body">
+  <h6>Theme</h6>
+  <input type="radio" name="theme" value="default" checked> Default<br>
+  <input type="radio" name="theme" value="black"> Black<br>
+  <input type="radio" name="theme" value="green"> Green<br>
+  <hr>
+  <button id="zoomIn" class="btn btn-primary">Zoom In</button>
+  <button id="zoomOut" class="btn btn-primary">Zoom Out</button>
+</div>
+
+<div class="modal-footer">
+  <button class="btn btn-secondary" data-dismiss="modal">Close</button>
+  <button id="applyTheme" class="btn btn-primary">Apply</button>
+</div>
+
+</div>
+</div>
+</div>
+
+<div class="modal fade" id="signinModal">
+<div class="modal-dialog">
+<div class="modal-content">
+
+<form method="POST" action="/signin">
+<div class="modal-header">
+  <h5>Sign In</h5>
+  <button class="close" data-dismiss="modal">&times;</button>
+</div>
+
+<div class="modal-body">
+  <input name="username" class="form-control mb-2" placeholder="Username" required>
+  <input name="password" type="password" class="form-control" placeholder="Password" required>
+</div>
+
+<div class="modal-footer">
+  <button class="btn btn-success">Login</button>
+</div>
+</form>
+
+</div>
+</div>
+</div>
+
+<div class="modal fade" id="signupModal">
+<div class="modal-dialog">
+<div class="modal-content">
+
+<form method="POST" action="/signup">
+<div class="modal-header">
+  <h5>Sign Up</h5>
+  <button class="close" data-dismiss="modal">&times;</button>
+</div>
+
+<div class="modal-body">
+  <input name="username" class="form-control mb-2" placeholder="Username" required>
+  <input name="password" type="password" class="form-control" placeholder="Password" required>
+</div>
+
+<div class="modal-footer">
+  <button class="btn btn-primary">Register</button>
+</div>
+</form>
+
+</div>
+</div>
+</div>
+
+
+<footer class="bg-dark text-white text-center mt-5 p-3">
+© 2024 Ecommerce Recommendation System
+</footer>
+
+<script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+
+<script>
+$('#settingsLink').click(()=>$('#settingsModal').modal('show'));
+
+$('#applyTheme').click(()=>{
+let t=document.querySelector('input[name="theme"]:checked').value;
+document.body.style.backgroundColor =
+  t==='black'?'black':t==='green'?'green':'#f8f9fa';
+document.body.style.color = t==='default'?'black':'white';
+$('#settingsModal').modal('hide');
+});
+
+$('#zoomIn').click(()=>document.body.style.zoom="115%");
+$('#zoomOut').click(()=>document.body.style.zoom="100%");
+</script>
+
+</body>
+</html>

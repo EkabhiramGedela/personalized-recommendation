@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Recommendations</title>
+
+<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+
+<style>
+.navbar { box-shadow:0 4px 8px rgba(0,0,0,0.1); }
+</style>
+</head>
+
+<body>
+
+<nav class="navbar navbar-light bg-light">
+  <a class="navbar-brand" href="/"><i class="fas fa-home"></i> Home</a>
+
+  <span class="mx-auto font-weight-bold">
+    Ecommerce Recommendation System
+  </span>
+
+  <div>
+    {% if user %}
+      <span class="mr-3 text-success">Welcome {{ user }}</span>
+      <a href="/logout" class="btn btn-danger btn-sm">Logout</a>
+    {% else %}
+      <a href="/" class="btn btn-primary btn-sm">Login</a>
+    {% endif %}
+  </div>
+</nav>
+
+
+<div class="container mt-4">
+<form method="POST" action="/recommendations" class="form-inline justify-content-center">
+  <input class="form-control mr-2" name="prod" placeholder="Product name" required>
+  <input class="form-control mr-2" type="number" name="nbr" placeholder="Number" required>
+  <button class="btn btn-primary">Search</button>
+</form>
+</div>
+
+{% if message %}
+<p class="text-center text-danger mt-3">{{ message }}</p>
+{% endif %}
+
+
+{% if content_based_rec is defined %}
+<div class="container mt-5">
+<h4 class="text-center">Recommended Products</h4>
+
+<div class="row mt-4">
+{% for _, product in content_based_rec.iterrows() %}
+  <div class="col-md-3 mb-4">
+    <div class="card">
+      <img src="{{ product['ImageURL'] }}" height="200">
+      <div class="card-body">
+        <h5>{{ truncate(product['Name'],12) }}</h5>
+        <p>Brand: {{ product['Brand'] }}</p>
+        <p>Rating: {{ product['Rating'] }}</p>
+        <p>Price: {{ random_price }}</p>
+      </div>
+    </div>
+  </div>
+{% endfor %}
+</div>
+</div>
+{% endif %}
+
+
+<footer class="bg-dark text-white text-center p-3 mt-5">
+© 2024 Ecommerce Recommendation System
+</footer>
+
+</body>
+</html>
